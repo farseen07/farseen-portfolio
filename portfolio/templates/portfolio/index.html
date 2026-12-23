@@ -1,0 +1,496 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ profile.name|default:"Farseen Chuhe" }} — Developer &amp; Trader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --ink: #111111;
+      --muted: #52525b;
+      --line: rgba(17, 17, 17, 0.14);
+      --accent: #9a6f1f;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .display { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -0.025em; line-height: 1.05; text-wrap: balance; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(246, 245, 242, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a, .btn {
+      color: var(--ink); text-decoration: none; min-height: 44px;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--ink); padding: 0 18px; background: transparent; cursor: pointer;
+    }
+    .btn:hover { background: var(--ink); color: var(--surface); }
+    .btn-primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+    /* Hero / Home */
+    .hero { padding: 72px 0 64px; border-bottom: 1px solid var(--line); }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 36px; align-items: end; }
+    .hero-title { font-size: clamp(2.6rem, 6vw, 4.4rem); margin: 14px 0 18px; }
+    .hero-sub { color: var(--muted); font-size: 1.06rem; max-width: 58ch; margin: 0 0 28px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-card {
+      border-left: 2px solid var(--accent);
+      padding: 6px 0 6px 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .hero-card strong { display: block; font-size: 0.98rem; font-weight: 600; margin-top: 2px; }
+
+    /* Ticker */
+    .ticker { border-top: 1px solid var(--line); overflow: hidden; white-space: nowrap; padding: 12px 0; background: var(--surface); }
+    .ticker-track { display: inline-flex; gap: 32px; animation: marquee 28s linear infinite; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+    /* Sections */
+    .section { padding: 72px 0; border-bottom: 1px solid var(--line); }
+    .section-title { font-size: clamp(1.75rem, 3.4vw, 2.6rem); margin: 8px 0 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 28px; }
+
+    /* Skills Grid */
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+    .skill-group {
+      border: 1px solid var(--line); background: var(--surface); padding: 20px;
+    }
+    .skill-group h3 { margin: 0 0 12px; font-size: 0.8rem; color: var(--accent); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; font-size: 0.88rem; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    th, td { text-align: left; padding: 16px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); }
+    .table-link { color: var(--accent); text-decoration: none; margin-right: 12px; }
+    .table-link:hover { text-decoration: underline; }
+
+    /* Cards */
+    .card { border: 1px solid var(--line); background: var(--surface); padding: 24px; }
+    .card h3 { margin: 6px 0 8px; font-size: 1.35rem; }
+    .card p { margin: 0; color: var(--muted); }
+
+    /* Contact */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    input, textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font: inherit; margin-top: 6px;
+    }
+    label { display: block; margin-bottom: 14px; font-size: 0.9rem; }
+    .flash {
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 28px 0;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-note { color: var(--muted); }
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      text-decoration: none;
+      min-height: 40px;
+      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+    .social-link:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .social-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .hero-grid, .two-col, .contact-grid, .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body id="home">
+  <header>
+    <div class="wrap nav-inner">
+      <a class="mono" href="#home" style="text-decoration:none;color:var(--ink);font-weight:500;">{{ profile.name|default:"Farseen Chuhe" }}</a>
+      <nav class="nav-links mono" aria-label="Primary">
+        <a href="#home">Home</a>
+        <a href="#about">About Me</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#certifications">Certifications</a>
+        <a href="#trading">Trading</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home / Hero -->
+    <section class="hero" aria-label="Home">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="mono" style="color:var(--accent);">{{ profile.tagline|default:"Developer & Trader · Hubballi" }}</span>
+          <h1 class="hero-title display">{{ profile.name|default:"Farseen Chuhe" }}</h1>
+          <p class="hero-sub">
+            {{ profile.hero_bio|default:"Second-year BCA student building across software development, cloud computing, artificial intelligence, and financial markets." }}
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary mono" href="#projects">View Projects</a>
+            <a class="btn mono" href="#contact">Contact Me</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div>
+            <span class="mono" style="color:var(--muted);">Education</span>
+            <strong>{{ profile.education_summary|default:"BCA · KLE Society's P.C. Jabin Science College" }}</strong>
+          </div>
+          <div>
+            <span class="mono" style="color:var(--muted);">Internship</span>
+            <strong>{{ profile.internship_summary|default:"Video Editing Intern · Ultimez Technology" }}</strong>
+          </div>
+          <div>
+            <span class="mono" style="color:var(--muted);">Focus Areas</span>
+            <strong>{{ profile.focus_areas|default:"Backend · Cloud & DevOps · AI · Fintech" }}</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track mono">
+        <span>Backend Development</span><span>·</span>
+        <span>Cloud &amp; DevOps</span><span>·</span>
+        <span>AI Application Development</span><span>·</span>
+        <span>Trading &amp; Financial Markets</span><span>·</span>
+        <span>Fintech</span><span>·</span>
+        <span>Backend Development</span><span>·</span>
+        <span>Cloud &amp; DevOps</span><span>·</span>
+        <span>AI Application Development</span><span>·</span>
+        <span>Trading &amp; Financial Markets</span><span>·</span>
+        <span>Fintech</span><span>·</span>
+      </div>
+    </div>
+
+    <!-- About Me -->
+    <section id="about" class="section">
+      <div class="wrap two-col" style="margin-top:0;">
+        <div>
+          <span class="mono" style="color:var(--accent);">About Me</span>
+          <h2 class="display section-title">Student, developer &amp; trader.</h2>
+        </div>
+        <div>
+          <p style="font-size:1.05rem;margin:0 0 20px;color:var(--muted);">
+            {{ profile.about_text|default:"I'm a second-year BCA student, developer, and trader with an interest in software development, cloud computing, artificial intelligence, and financial markets." }}
+          </p>
+          <span class="mono" style="color:var(--ink);">Career Interests</span>
+          <div class="chips" style="margin-top:12px;">
+            <span class="chip">Backend Development</span>
+            <span class="chip">Cloud &amp; DevOps</span>
+            <span class="chip">AI Application Development</span>
+            <span class="chip">Trading &amp; Financial Markets</span>
+            <span class="chip">Fintech</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class="section">
+      <div class="wrap">
+        <span class="mono" style="color:var(--accent);">Technical Skills</span>
+        <h2 class="display section-title">Tools &amp; Technologies</h2>
+        <div class="skills-grid">
+          {% regroup skills by category as skill_groups %}
+          {% for group in skill_groups %}
+          <div class="skill-group">
+            <h3 class="mono">{{ group.grouper }}</h3>
+            <div class="chips">
+              {% for skill in group.list %}
+                <span class="chip">{{ skill.name }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% empty %}
+          <p style="color:var(--muted);">No skills added yet. Add them in Django Admin.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="section">
+      <div class="wrap">
+        <span class="mono" style="color:var(--accent);">Projects</span>
+        <h2 class="display section-title">Selected Builds</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="mono">Project</th>
+              <th class="mono">Tech Stack</th>
+              <th class="mono">Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project in projects %}
+            <tr>
+              <td>
+                <strong>{{ project.title }}</strong>
+                {% if project.short_description %}
+                  <br><span style="color:var(--muted);font-size:0.9rem;">{{ project.short_description }}</span>
+                {% endif %}
+              </td>
+              <td class="mono" style="color:var(--muted);">{{ project.tech_stack|default:"Software Development" }}</td>
+              <td class="mono">
+                {% if project.github_url %}<a class="table-link" href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}
+                {% if project.live_url %}<a class="table-link" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">Live ↗</a>{% endif %}
+                {% if not project.github_url and not project.live_url %}<span style="color:var(--muted);">—</span>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td><strong>Real-Time Cyber Threat Detection &amp; Cloud Observability</strong></td>
+              <td class="mono" style="color:var(--muted);">AWS · Jenkins · Grafana</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-Agent Financial Market Analysis</strong></td>
+              <td class="mono" style="color:var(--muted);">Python · AI Agents</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            <tr>
+              <td><strong>Django Employee Management System</strong></td>
+              <td class="mono" style="color:var(--muted);">Django · SQL</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            <tr>
+              <td><strong>Django Product Catalog &amp; Authentication Portal</strong></td>
+              <td class="mono" style="color:var(--muted);">Django · Auth · SQL</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Experience & Education -->
+    <section id="experience" class="section">
+      <div class="wrap">
+        <span class="mono" style="color:var(--accent);">Experience &amp; Education</span>
+        <h2 class="display section-title">Background</h2>
+        <div class="two-col">
+          {% for exp in experiences %}
+          <div class="card">
+            <span class="mono" style="color:var(--accent);">{{ exp.entry_type }}</span>
+            <h3 class="display">{{ exp.title }}</h3>
+            <p>{{ exp.organization }}</p>
+          </div>
+          {% empty %}
+          <div class="card">
+            <span class="mono" style="color:var(--accent);">Internship</span>
+            <h3 class="display">Video Editing Internship</h3>
+            <p>Ultimez Technology</p>
+          </div>
+          <div class="card">
+            <span class="mono" style="color:var(--accent);">Education</span>
+            <h3 class="display">Bachelor of Computer Applications (BCA)</h3>
+            <p>KLE Society's P.C. Jabin Science College, Hubballi</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Certifications & Workshops -->
+    <section id="certifications" class="section">
+      <div class="wrap">
+        <span class="mono" style="color:var(--accent);">Certifications &amp; Workshops</span>
+        <h2 class="display section-title">Continuous Learning</h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="mono">Title</th>
+              <th class="mono">Type</th>
+              <th class="mono">Credential</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cert in certificates %}
+            <tr>
+              <td>
+                <strong>{{ cert.title }}</strong>
+                {% if cert.issuer %}<br><span style="color:var(--muted);font-size:0.9rem;">{{ cert.issuer }}</span>{% endif %}
+              </td>
+              <td class="mono" style="color:var(--muted);">{{ cert.cert_type }}</td>
+              <td class="mono">
+                {% if cert.file %}
+                  <a class="table-link" href="{{ cert.file.url }}" target="_blank" rel="noopener noreferrer">View ↗</a>
+                {% elif cert.url %}
+                  <a class="table-link" href="{{ cert.url }}" target="_blank" rel="noopener noreferrer">Verify ↗</a>
+                {% else %}
+                  <span style="color:var(--muted);">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td><strong>Generative AI Mastermind</strong></td>
+              <td class="mono" style="color:var(--muted);">Workshop</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            <tr>
+              <td><strong>Claude Code 101</strong></td>
+              <td class="mono" style="color:var(--muted);">Course</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            <tr>
+              <td><strong>Anthropic Claude Introductory Courses</strong></td>
+              <td class="mono" style="color:var(--muted);">Certification</td>
+              <td class="mono" style="color:var(--muted);">—</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Trading -->
+    <section id="trading" class="section">
+      <div class="wrap two-col" style="margin-top:0;">
+        <div>
+          <span class="mono" style="color:var(--accent);">Trading</span>
+          <h2 class="display section-title">Financial Markets &amp; Fintech</h2>
+        </div>
+        <div>
+          <p style="font-size:1.05rem;margin:0 0 18px;color:var(--muted);">
+            {{ profile.trading_text|default:"Alongside software development, I actively follow and trade financial markets—combining market structure analysis with an interest in fintech and Commodity market analysis." }}
+          </p>
+          <div class="chips">
+            <span class="chip">Trading &amp; Financial Markets</span>
+            <span class="chip">Multi-Agent Market Analysis</span>
+            <span class="chip">Fintech</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section" style="border-bottom:none;">
+      <div class="wrap contact-grid">
+        <div>
+          <span class="mono" style="color:var(--accent);">Contact</span>
+          <h2 class="display" style="font-size:clamp(1.8rem,3.5vw,2.8rem);margin:8px 0 12px;">Get in touch</h2>
+          <p style="color:var(--muted);margin:0 0 20px;">Hubballi, India · Open to conversations about backend development, cloud &amp; DevOps, AI applications, and Trading.</p>
+          <a class="mono" href="#home" style="color:var(--ink);">Back to top</a>
+        </div>
+        <div>
+          {% if messages %}
+            {% for message in messages %}
+              <div class="flash mono">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+          <form method="post" action="{% url 'contact' %}">
+            {% csrf_token %}
+            <label>Name <input type="text" name="name" required autocomplete="name" /></label>
+            <label>Email <input type="email" name="email" required autocomplete="email" /></label>
+            <label>Message <textarea name="message" rows="4" required></textarea></label>
+            <button class="btn mono" type="submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span class="mono footer-note">&copy; 2026 {{ profile.name|default:"Farseen Chuhe" }}</span>
+      <div class="social-links mono" aria-label="Social links">
+        {% if social_links %}
+          {% for link in social_links %}
+            <a class="social-link" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.platform }}</a>
+          {% endfor %}
+        {% else %}
+          <a class="social-link" href="https://x.com/its_farseen07" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            X
+          </a>
+          <a class="social-link" href="https://github.com/farseen07" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            GitHub
+          </a>
+          <a class="social-link" href="https://www.linkedin.com/in/farseen-c-b303212b9?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            LinkedIn
+          </a>
+          <a class="social-link" href="https://www.instagram.com/its_farseen07?utm_source=qr&cnvx=Mjd1NzdoZ2h1bXcw" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            Instagram
+          </a>
+          <a class="social-link" href="https://www.facebook.com/share/19vN8NYpH1/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/></svg>
+            Facebook
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
